@@ -1,46 +1,32 @@
-//! By convention, main.zig is where your main function lives in the case that
-//! you are building an executable. If you are making a library, the convention
-//! is to delete this file and start with root.zig instead.
+const std = @import("std");
+const lib = @import("ray_tracing_lib");
 
 pub fn main() !void {
-    // Prints to stderr (it's a shortcut based on `std.io.getStdErr()`)
     std.debug.print("All your {s} are belong to us.\n", .{"codebase"});
 
-    // stdout is for the actual output of your application, for example if you
-    // are implementing gzip, then only the compressed bytes should be sent to
-    // stdout, not any debugging messages.
-    const stdout_file = std.io.getStdOut().writer();
-    var bw = std.io.bufferedWriter(stdout_file);
-    const stdout = bw.writer();
+    const file = try std.fs.cwd().createFile(
+        "test.ppm",
+        .{ .read = true },
+    );
+    defer file.close();
 
-    try stdout.print("Run `zig build test` to run the tests.\n", .{});
-
-    try bw.flush(); // Don't forget to flush!
+    try ppmTest(256, 256, file.writer().any());
 }
 
-test "simple test" {
-    var list = std.ArrayList(i32).init(std.testing.allocator);
-    defer list.deinit(); // Try commenting this out and see if zig detects the memory leak!
-    try list.append(42);
-    try std.testing.expectEqual(@as(i32, 42), list.pop());
-}
+fn ppmTest(image_height: comptime_int, image_width: comptime_int, out: std.io.AnyWriter) !void {
+    try out.print("P3\n", .{});
+    try out.print("{d} {d}\n255\n", .{ image_width, image_height });
 
-test "use other module" {
-    try std.testing.expectEqual(@as(i32, 150), lib.add(100, 50));
-}
+    for (0..image_height) |y| {
+        for (0..image_width) |x| {
+            const yf: f32 = @floatFromInt(y);
+            const xf: f32 = @floatFromInt(x);
 
-test "fuzz example" {
-    const Context = struct {
-        fn testOne(context: @This(), input: []const u8) anyerror!void {
-            _ = context;
-            // Try passing `--fuzz` to `zig build test` and see if it manages to fail this test case!
-            try std.testing.expect(!std.mem.eql(u8, "canyoufindme", input));
+            const r: u8 = @intFromFloat(255.999 * (xf / (image_width - 1)));
+            const g: u8 = @intFromFloat(255.999 * (yf / (image_height - 1)));
+            const b: u8 = 0;
+
+            try out.print("{d} {d} {d}\n", .{ r, g, b });
         }
-    };
-    try std.testing.fuzz(Context{}, Context.testOne, .{});
+    }
 }
-
-const std = @import("std");
-
-/// This imports the separate module containing `root.zig`. Take a look in `build.zig` for details.
-const lib = @import("ray_tracing_lib");
