@@ -15,28 +15,28 @@ export function pnmConfigString({
   colorSpace,
   width,
   height,
-  maxColorValue
+  colorRange
 }: {
   encoding: Encoding
   colorSpace: ColorSpace
   width: number
   height: number
   /* Must be between 0-65536 */
-  maxColorValue: number
+  colorRange: number
 }) {
   const p = pnmFormat({ encoding, colorSpace});
 
   switch (true) {
-    case maxColorValue < 0:
-    case 65536 < maxColorValue:
+    case colorRange < 0:
+    case 65536 < colorRange:
     case width < 0:
     case height < 0:
       return Error("Incorrect configuration")
   
     default:
       return {
-        toString: `${p}\n${width} ${height}\n${maxColorValue}\n`,
-        toColorRange: (v: Vector) => new Vector(v.multiply(maxColorValue))
+        toString: `${p}\n${width} ${height}\n${colorRange}\n`,
+        toColorRange: (v: Vector) => new Vector(v.multiply(colorRange))
       }
   }
 
