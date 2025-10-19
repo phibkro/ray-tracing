@@ -1,5 +1,3 @@
-export type Input = Vector | Point | number;
-
 export type Point = [number, number, number];
 
 export class Vector {
@@ -16,17 +14,17 @@ export class Vector {
     ) as Point;
   }
   
-  public dot(input: Input): number {
-    return this.multiply(input).reduce((acc, curr) => acc + curr);
+  public dot(operand: Vector | Point | number): number {
+    return this.multiply(operand).reduce((acc, curr) => acc + curr);
   }
-  public cross(input: Point | Vector): Point {
-    if (Array.isArray(input)) {
-      return this.cross(new Vector(input));
+  public cross(operand: Point | Vector): Point {
+    if (Array.isArray(operand)) {
+      return this.cross(new Vector(operand));
     }
     return [
-      this.y * input.z - this.z * input.y,
-      this.z * input.x - this.x * input.z,
-      this.x * input.y - this.y * input.x
+      this.y * operand.z - this.z * operand.y,
+      this.z * operand.x - this.x * operand.z,
+      this.x * operand.y - this.y * operand.x
     ];
   }
   
@@ -46,26 +44,26 @@ export class Vector {
     return `${this.x} ${this.y} ${this.z}`;
   }
   
-  public apply(input: Input, op: (a: number, b: number) => number): Point {
-    if (typeof input == "number") {
-      return this.point.map((v) => op(v, input)) as Point
-    } else if (input instanceof Vector) {
-      return this.apply(input.point, op);
+  public apply(operand: Vector | Point | number, op: (a: number, b: number) => number): Point {
+    if (typeof operand == "number") {
+      return this.point.map((v) => op(v, operand)) as Point
+    } else if (operand instanceof Vector) {
+      return this.apply(operand.point, op);
     } else {
-      return this.point.map((v, i) => op(v, input[i] as number)) as Point
+      return this.point.map((v, i) => op(v, operand[i] as number)) as Point
     }
   }
-  public add(input: Input): Point {
-    return this.apply(input, (a, b) => a + b);
+  public add(operand: Vector | Point | number): Point {
+    return this.apply(operand, (a, b) => a + b);
   }
-  public subtract(input: Input): Point {
-    return this.apply(input, (a, b) => a - b);
+  public subtract(operand: Vector | Point | number): Point {
+    return this.apply(operand, (a, b) => a - b);
   }
-  public multiply(input: Input): Point {
-    return this.apply(input, (a, b) => a * b);
+  public multiply(operand: Vector | Point | number): Point {
+    return this.apply(operand, (a, b) => a * b);
   }
-  public divide(input: Input): Point {
-    return this.apply(input, (a, b) => a / b);
+  public divide(operand: Vector | Point | number): Point {
+    return this.apply(operand, (a, b) => a / b);
   }
 
   public get x(): number {
