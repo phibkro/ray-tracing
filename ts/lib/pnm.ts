@@ -1,4 +1,4 @@
-import { Vector } from "./lib";
+import { Vector } from "./vector";
 
 const colorSpaceToMagicNumber = {
   "monochrome": 1,

@@ -1,23 +1,6 @@
-class Ray {
-  arrow: [Vector, Vector]
-  constructor(origin: Vector | Point, direction: Vector | Point) {
-    if (Array.isArray(origin)) origin = new Vector(origin);
-    if (Array.isArray(direction)) direction = new Vector(direction);
-    
-    this.arrow = [origin, direction];
-  }
+export type Input = Vector | Point | number;
 
-  public at(t: number) {
-    return this.origin.add(this.direction.multiply(t))
-  }
-
-  public get origin() {
-    return this.arrow[0];
-  }
-  public get direction() {
-    return this.arrow[1]
-  }
-}
+export type Point = [number, number, number];
 
 export class Vector {
   public point: Point
@@ -107,7 +90,3 @@ export class Vector {
     this.z = v;
   }
 }
-
-export type Input = Vector | Point | number;
-
-export type Point = [number, number, number];

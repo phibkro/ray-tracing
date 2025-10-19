@@ -1,6 +1,5 @@
-import { Vector } from "./lib";
-import { pnmConfigString } from "./pnm";
-const file = Bun.file("test.ppm").writer();
+import { Vector } from "./lib/vector";
+import { pnmConfigString } from "./lib/pnm";
 
 const width = 256;
 const height = 256;
@@ -15,6 +14,7 @@ const config = pnmConfigString({
 });
 if (Error.isError(config)) throw config
 
+const file = Bun.file("test.ppm").writer();
 file.write(config.toString);
 
 for (let y = 0; y < height; y++) {
