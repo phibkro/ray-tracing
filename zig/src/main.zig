@@ -18,6 +18,7 @@ fn ppmTest(image_height: comptime_int, image_width: comptime_int, out: std.io.An
     try out.print("{d} {d}\n255\n", .{ image_width, image_height });
 
     for (0..image_height) |y| {
+        std.debug.print("\rScanlines remaining: {d}", .{image_height - y});
         for (0..image_width) |x| {
             const yf: f32 = @floatFromInt(y);
             const xf: f32 = @floatFromInt(x);
@@ -29,4 +30,6 @@ fn ppmTest(image_height: comptime_int, image_width: comptime_int, out: std.io.An
             try out.print("{d} {d} {d}\n", .{ r, g, b });
         }
     }
+
+    std.debug.print("\rDone!", .{});
 }
