@@ -1,3 +1,5 @@
+import { Vector } from "./lib";
+
 const colorSpaceToMagicNumber = {
   "monochrome": 1,
   "grayscale": 2,
@@ -21,7 +23,7 @@ export function pnmConfigString({
   height: number
   /* Must be between 0-65536 */
   maxColorValue: number
-}): string | Error {
+}) {
   const p = pnmFormat({ encoding, colorSpace});
 
   switch (true) {
@@ -32,7 +34,10 @@ export function pnmConfigString({
       return Error("Incorrect configuration")
   
     default:
-      return `${p}\n${width} ${height}\n${maxColorValue}\n`;
+      return {
+        toString: `${p}\n${width} ${height}\n${maxColorValue}\n`,
+        toColorRange: (v: Vector) => new Vector(v.multiply(maxColorValue))
+      }
   }
 
 }

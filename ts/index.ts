@@ -1,3 +1,4 @@
+import { Vector } from "./lib";
 import { pnmConfigString } from "./pnm";
 const file = Bun.file("test.ppm").writer();
 
@@ -5,25 +6,26 @@ const widthPx = 256;
 const heightPx = 256;
 const maxColorValue = 255;
 
-const configString = pnmConfigString({
+const config = pnmConfigString({
   encoding: "ASCII",
   colorSpace: "rgb",
   height: heightPx,
   width: widthPx,
   maxColorValue: maxColorValue
 });
-if (Error.isError(configString)) throw configString
+if (Error.isError(config)) throw config
 
-file.write(configString);
+file.write(config.toString);
 
 for (let y = 0; y < heightPx; y++) {
-  console.debug(`Scanlines remaining: ${heightPx - y}`)
+  console.debug(`\rScanlines remaining: ${heightPx - y}`)
 
   for (let x = 0; x < widthPx; x++) {
-    const r = Math.floor(maxColorValue * (x / (widthPx - 1)));
-    const g = Math.floor(maxColorValue * (y / (heightPx - 1)));
+    const r = x / (widthPx - 1);
+    const g = y / (heightPx - 1);
     const b = 0;
-    file.write(`${r} ${g} ${b}\n`);
+    const rgb = config.toColorRange(new Vector([r, g, b]))
+    file.write(`${rgb.toString()}\n`);
   }
 }
 

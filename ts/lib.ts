@@ -60,7 +60,7 @@ export class Vector {
   }
   
   public toString(): string {
-    return `x:${this.x} y:${this.y} z:${this.z}`;
+    return `${this.x} ${this.y} ${this.z}`;
   }
   
   public apply(input: Input, op: (a: number, b: number) => number): Point {
